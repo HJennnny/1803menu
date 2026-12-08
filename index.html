@@ -173,7 +173,7 @@
   .panel .row { display: flex; gap: 10px; margin-top: 10px; }
   .panel .row .btn { flex: 1; }
   .switch-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: .88rem; }
-  .cloud-status { font-size: .78rem; margin-top: 8px; color: var(--muted); }
+  .cloud-status { font-size: .78rem; margin-top: 8px; color: var(--muted); white-space: pre-line; line-height: 1.7; }
 
   /* 标签与分类管理 */
   .tag-picker { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -293,6 +293,7 @@
       <div class="field"><label>访问令牌（token）</label><input id="gh-token" type="password" placeholder="github_pat_... 或 ghp_..."></div>
       <button class="btn block" id="save-cloud">保存云配置</button>
       <div class="cloud-status" id="cloud-status"></div>
+      <button class="btn ghost small block" id="btn-test" style="margin-top:10px">检测连接</button>
       <div class="row">
         <button class="btn ghost small" id="btn-backup">备份到云端</button>
         <button class="btn ghost small" id="btn-restore">从云端恢复</button>
@@ -1106,11 +1107,45 @@ async function gh(path, options = {}) {
       ...(options.headers || {}),
     },
   });
+  if (resp.ok) return resp;
+  let detail = '';
+  try { detail = (await resp.json()).message || ''; } catch { /* 非 JSON 响应 */ }
   if (resp.status === 404) return null;
-  if (resp.status === 401) throw new Error('令牌无效，请重新生成');
-  if (resp.status === 403) throw new Error('令牌权限不足，需 Contents 读写权限');
-  if (!resp.ok) throw new Error('GitHub 返回 ' + resp.status + '：' + (await resp.text()).slice(0, 160));
-  return resp;
+  if (resp.status === 401) throw new Error('令牌无效或已过期，请重新生成' + (detail ? '（' + detail + '）' : ''));
+  if (resp.status === 403) {
+    throw new Error('GitHub 拒绝访问' + (detail ? '：' + detail : '') +
+      '。常见原因：token 未勾选该仓库、缺少 Contents 读写权限、令牌已过期，或组织要求 SSO 授权');
+  }
+  if (resp.status === 422) throw new Error('GitHub 返回 422' + (detail ? '：' + detail : '') + '（通常是分支名不存在）');
+  throw new Error('GitHub 返回 ' + resp.status + (detail ? '：' + detail : ''));
+}
+
+async function testGithub() {
+  if (!cloudReady()) return toast('请先填写并保存云配置');
+  const status = $('cloud-status');
+  try {
+    const resp = await gh('');
+    if (!resp) {
+      status.textContent = '检测失败：仓库访问不到。请确认①用户名/仓库名拼写；②token 的 Repository access 里选中了这个仓库。';
+      return toast('仓库访问不到');
+    }
+    const info = await resp.json();
+    const lines = [`仓库可访问：${info.full_name}`];
+    if (info.permissions && info.permissions.push === false) {
+      lines.push('⚠ 令牌是只读权限，请把 Contents 权限改成 Read and write');
+    }
+    if (info.private === false) {
+      lines.push('⚠ 这是公开仓库，建议改成 Private');
+    }
+    if (info.default_branch && info.default_branch !== (settings.github.branch || 'main')) {
+      lines.push(`⚠ 仓库默认分支是「${info.default_branch}」，当前填的是「${settings.github.branch}」，请改成一致`);
+    }
+    status.textContent = lines.join('\n');
+    toast(lines.length > 1 ? '可以访问，但有提醒，请看下方说明' : '连接正常');
+  } catch (e) {
+    status.textContent = '检测失败：' + e.message;
+    toast('检测失败');
+  }
 }
 
 const ghPath = () => '/contents/' + BACKUP_FILE;
@@ -1260,6 +1295,7 @@ function bindEvents() {
   $('photo-dialog-close').addEventListener('click', () => $('photo-dialog').close());
 
   $('save-cloud').addEventListener('click', () => saveCloudConfig());
+  $('btn-test').addEventListener('click', () => testGithub());
   $('btn-backup').addEventListener('click', () => cloudBackup(true));
   $('btn-restore').addEventListener('click', () => cloudRestore());
   $('auto-backup').addEventListener('change', async e => {
