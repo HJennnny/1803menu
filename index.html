@@ -283,8 +283,9 @@
     <div class="panel" style="margin-top:8px">
       <h3>云端备份（GitHub 私有仓库）</h3>
       <p class="desc">
-        数据默认保存在本机浏览器，长期有效。为防止换手机、清缓存丢失，可把数据备份到你自己的 GitHub 私有仓库（免费、永久）。<br>
-        准备三步：① 新建一个 <b>Private</b> 私有仓库（勾选 Add a README 以生成 main 分支）；② 头像 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，Repository access 选 Only select repositories 并选中该仓库，Permissions 里把 <b>Contents</b> 设为 Read and write；③ 把用户名、仓库名、令牌填到下面保存。<br>
+        本页已内置备份仓库（HJennnny/1803Menu-backup），开箱即用，一般无需改动；默认开启自动备份，改动后约 10 秒自动同步。<br>
+        数据默认保存在本机浏览器，长期有效。如需换成自己的仓库，按下述步骤配置即可覆盖内置值：<br>
+        ① 新建一个 <b>Private</b> 私有仓库（勾选 Add a README 以生成 main 分支）；② 头像 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，Repository access 选 Only select repositories 并选中该仓库，Permissions 里把 <b>Contents</b> 设为 Read and write；③ 把用户名、仓库名、令牌填到下面保存。<br>
         注意：令牌保存在本机浏览器，只授予了这一个仓库的权限，别把令牌发给别人。
       </p>
       <div class="field"><label>GitHub 用户名</label><input id="gh-owner" placeholder="例如 huangjingyi"></div>
@@ -517,9 +518,16 @@ const state = {
   pickSelected: new Set(),// 加菜弹窗中选中的菜
   photoMealId: null,      // 正在上传实拍图的菜谱 id
 };
+// 内置云备份配置（仅自己与家人使用；令牌只授权了 1803Menu-backup 的 Contents 读写）
+const DEFAULT_GITHUB = {
+  owner: 'HJennnny',
+  repo: '1803Menu-backup',
+  branch: 'main',
+  token: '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',
+};
 const settings = {
-  github: { owner: '', repo: '', branch: 'main', token: '' },
-  autoBackup: false,
+  github: { ...DEFAULT_GITHUB },
+  autoBackup: true,
 };
 const activeDishes = () => state.dishes.filter(d => !d.archived);
 const dishById = id => state.dishes.find(d => d.id === id);
@@ -1111,10 +1119,15 @@ async function gh(path, options = {}) {
   let detail = '';
   try { detail = (await resp.json()).message || ''; } catch { /* 非 JSON 响应 */ }
   if (resp.status === 404) return null;
-  if (resp.status === 401) throw new Error('令牌无效或已过期，请重新生成' + (detail ? '（' + detail + '）' : ''));
+  if (resp.status === 401) {
+    const t = (settings.github.token || '');
+    throw new Error('令牌无效（Bad credentials）。当前令牌长度 ' + t.length +
+      '，开头是「' + t.slice(0, 12) + '」。经典令牌应为 ghp_ 开头共 40 位，细粒度令牌应为 github_pat_ 开头约 93 位；请确认复制完整、未过期，且属于这个账号');
+  }
   if (resp.status === 403) {
-    throw new Error('GitHub 拒绝访问' + (detail ? '：' + detail : '') +
-      '。常见原因：token 未勾选该仓库、缺少 Contents 读写权限、令牌已过期，或组织要求 SSO 授权');
+    const op = (options.method || 'GET') + ' ' + (path || '');
+    throw new Error(`GitHub 拒绝访问（${op}）` + (detail ? '：' + detail : '') +
+      '。请依次检查：① token 的 Repository access 选中了该仓库；② Permissions → Contents 为 Read and write；③ 组织仓库需完成 SSO 授权');
   }
   if (resp.status === 422) throw new Error('GitHub 返回 422' + (detail ? '：' + detail : '') + '（通常是分支名不存在）');
   throw new Error('GitHub 返回 ' + resp.status + (detail ? '：' + detail : ''));
@@ -1155,6 +1168,8 @@ let cloudBusy = false;
 async function cloudBackup(manual) {
   if (!cloudReady()) { if (manual) toast('请先填写并保存云配置'); return; }
   if (cloudBusy) return;
+  // 自动备份时若本机还是一条数据都没有，不要用空数据覆盖云端
+  if (!manual && !state.dishes.length && !state.meals.length) return;
   cloudBusy = true;
   try {
     const metaResp = await gh(ghPath() + ghRef());
@@ -1225,14 +1240,19 @@ function renderSettings() {
 }
 
 async function saveCloudConfig() {
+  const token = $('gh-token').value.replace(/\s+/g, ''); // 令牌里不可能有空格，顺手去掉复制带进来的空白
   settings.github = {
     owner: $('gh-owner').value.trim(),
     repo: $('gh-repo').value.trim(),
     branch: $('gh-branch').value.trim() || 'main',
-    token: $('gh-token').value.trim(),
+    token,
   };
   await kvSet('github', settings.github);
   renderSettings();
+  if (token && !/^(ghp_|github_pat_|gho_|ghu_|ghs_|ghr_|v1\.)/.test(token)) {
+    toast('已保存，但令牌开头不像 GitHub 令牌，请检查是否复制错');
+    return;
+  }
   toast('云配置已保存');
 }
 
@@ -1415,8 +1435,10 @@ function bindEvents() {
     state.randRows = (Array.isArray(savedRows) && savedRows.length) ? savedRows : defaultRandRows();
     for (const d of state.dishes) if (!Array.isArray(d.tags)) d.tags = [];
     const ghCfg = await kvGet('github');
-    if (ghCfg) settings.github = ghCfg;
-    settings.autoBackup = !!(await kvGet('autoBackup'));
+    // 只有本机保存过格式正确的令牌才覆盖内置配置，避免历史误填的坏值把默认配置顶掉
+    if (ghCfg && /^(ghp_|github_pat_)/.test(ghCfg.token || '')) settings.github = ghCfg;
+    const savedAuto = await kvGet('autoBackup');
+    settings.autoBackup = savedAuto === undefined ? true : !!savedAuto;
     bindEvents();
     renderAll();
     renderSettings();
