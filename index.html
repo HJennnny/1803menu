@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8590c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="私房点菜">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEpUlEQVR42u3dMYpUQRCA4T2AN/AG3sAbeAMxNjAyFWPBzFAwFlMzwVhMjQyMNdRFWdFFUZSRGulhEGd2R+fN66r+Cn4Qdnfmve6ftrv6veqjt9cuLIAqHGkEEBogNEBogNAgNEBogNAAoQFCg9AAoQFCA4QGCA1CA4QGCA0QGiA0CA0QGiA0QGiA0CA0QGiA0EV5f/vyEm1B6PQif3/9ctEi/k1sQqdlXeZ1qbUNoVOOzpvCKE3odHy4c2Wj0PEzbURoQoPQhCY0CE1o+ePphZbPJvRs+eN9Ci2fTejZ88f7FFo+m9Cz54/3JbR8NqG7WMz19jmEJjShCU1oQhOa0IQmNKEJTWhCE5rQhCY0oQlNaEITmtCE1meEJjShCU1oQhOa0IQmNKEJ3Z/QvT2GSmhCd/FgPqEJ3Y3Qvb3KRWhCz/5yK6EJ3cUrWFWvh9CDviRb+XoIPWAZg8rXQ+gBC80McL2EBggNEBqEBggNEBogNEBoEBogNEBogNAAoUFogNAAoQFCA4QGoQFCA4QGCA0QGoQek3fXLy7rx23i44Mbi8+P7+6V+Mxt3xnXpG8GFjoKszQZPj28tRLny7NHi2+vnq/4W7mtLBHXvn4vcW/tPuOe2/2PUKQmtdCto1rnfX3xZNmhP47fLMT2iDaKtoo2a+3X2pPQE3J889JK2jaq/jw9YeTEEW28PtpHH0RfEHrHOevJvavLBiRu36JHH0Vf9TanP+phjhuNk3kOO3pE30Uf9jBHn03oWM2TuKbc0bfDCP1nrWNRV+w5RuyDCy0DMVYmhdCC0KYcwpSj0zy0yBXy0IQmNKEFoZMKbXcwT0RfEfoMYltV5IjoK0ITmtAjCX369D5TkkT0FaHPIB5yETki+orQZxCPJIocEX1F6HPsJIoc0eMrXV2+sSLkoEsJLdMhw1FKaAtDC8JSQlsYWhCWe+tbmD+XEjrqRYg+I/qG0DsSFX9EnxF9Q+h/KDAj+oyeC850XTnJtMN0o5TQUd9B9BVz1twoUdvOA//9RI8P9KcT2iaLzZRy1UeFxWCp+tBR0lXMG9EH6kMbpY3OhDZKG50HEDoKa8t4zJPZyHRQUaozVmQ8ZDbKHRqkeunhYo7qocMJHYfXiMNExhOxUh7rpnbH9NFjzY2yQsciRY3p6SLaNuuJtWkP3oxX6GU9pslqZD5xNvVJsp7G23/0/jRd+bO+zafNm8sdXm8XcazdwPJCWySOuwgsKTSpyVxOaFKTuZzQpB5b5pJCN6ktFLcvACvKXFZoKb3aqblhhW6bL3YUf+8AZt80IbTzxVfz5czb2YTeMK8ecQoS91x1vjy00OvPU4/wkkDcY8bnmQn9H69zVZxbxz1le22K0NJ7w6XjCL1j3Y/MYse1Z6mbQegDi51lKtKmFkQm9Lnz1z3Wp45rGiGfTOgJR+04gmFOueO74xqMxoSe5Mi5+K9+ysNB47PjO3o9Oo3QxXchm+SxiREyBtvm4fGz9nvxN03eUXbzCA0QGoQGCA0QGiA0QGgQGiA0QGiA0AChQWiA0AChAUIDhAahAUIDhAYIDRAahAYIDRAaIDRAaBAaIDRAaGB3fgFFlSzOZrM+fwAAAABJRU5ErkJggg==">
 <title>私房点菜</title>
 <style>
   :root {
@@ -156,6 +161,10 @@
   .meal-dish .ph { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.2rem; }
   .meal-dish .n { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meal-note { margin-top: 10px; font-size: .8rem; color: var(--muted); }
+  .meal-photo { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 10px; }
+  .meal-foot { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+  .meal-foot .text-btn { font-size: .78rem; padding: 4px 6px; }
+  .meal-foot .spacer { flex: 1; }
 
   /* 设置 */
   .panel { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
@@ -165,6 +174,41 @@
   .panel .row .btn { flex: 1; }
   .switch-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: .88rem; }
   .cloud-status { font-size: .78rem; margin-top: 8px; color: var(--muted); }
+
+  /* 标签与分类管理 */
+  .tag-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag-chip {
+    padding: 5px 12px; border-radius: 999px; font-size: .8rem;
+    background: #f6f2ee; color: var(--muted); border: 1px solid var(--border);
+  }
+  .tag-chip.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+  .inline-add { display: flex; gap: 8px; margin-top: 10px; }
+  .inline-add input {
+    flex: 1; min-width: 0; padding: 8px 10px;
+    border: 1px solid var(--border); border-radius: 8px; background: #fdfcfa;
+  }
+  .manage-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .manage-chip {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: #f6f2ee; border-radius: 8px; padding: 3px 4px 3px 10px; font-size: .82rem;
+  }
+  .manage-chip button { color: var(--muted); font-size: .8rem; padding: 3px 6px; }
+  .dish-tags { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 12px 8px; }
+  .dish-tags span { font-size: .66rem; color: var(--primary); background: var(--primary-light); border-radius: 4px; padding: 1px 5px; }
+  .rand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: .9rem; }
+  .rand-row > span:first-child { width: 52px; }
+  .rand-row input {
+    width: 72px; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: #fdfcfa; text-align: center;
+  }
+  .rand-row select {
+    flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: #fdfcfa;
+  }
+  .rand-row .mini-btn { flex-shrink: 0; }
+  #random-actions { display: none; gap: 8px; margin-bottom: 16px; }
+  #random-actions.show { display: flex; }
+  #random-actions .btn { flex: 1; padding: 10px 6px; font-size: .88rem; }
 
   #toast {
     position: fixed; left: 50%; transform: translateX(-50%);
@@ -200,6 +244,26 @@
     <div class="grid" id="order-grid"></div>
     <div class="empty" id="order-empty" hidden>还没有菜品<br>先去「菜品」页加几道拿手菜吧</div>
     <div style="height:56px"></div>
+  </section>
+
+  <!-- 今天吃什么 -->
+  <section id="page-random" hidden>
+    <div class="panel" style="margin-top:8px">
+      <h3>今天吃什么</h3>
+      <p class="desc">按分类各要几道，随机帮你搭配。</p>
+      <div id="rand-rows"></div>
+      <button class="text-btn" id="add-rand-row" style="padding-left:0">+ 再加一个分类</button>
+      <div class="field" style="margin:14px 0 8px"><label>优先标签（可多选，带这些标签的菜优先抽中）</label></div>
+      <div class="tag-picker" id="rand-tags"></div>
+      <button class="btn block" id="do-random" style="margin-top:16px">随机搭配一顿</button>
+    </div>
+    <div class="grid" id="random-grid"></div>
+    <div class="empty" id="random-empty" hidden>设好数量和优先标签，点上面按钮<br>让随机帮你决定今天吃什么</div>
+    <div id="random-actions">
+      <button class="btn ghost" id="rand-add">加菜</button>
+      <button class="btn ghost" id="rand-reroll">重新随机</button>
+      <button class="btn" id="rand-save">确认加入历史</button>
+    </div>
   </section>
 
   <!-- 菜品管理 -->
@@ -240,6 +304,26 @@
     </div>
 
     <div class="panel">
+      <h3>分类管理</h3>
+      <p class="desc">重命名分类会同步改到已有的菜品上；删除分类只是不再出现在选项里，菜品本身不会被删除。</p>
+      <div class="manage-list" id="cat-manage"></div>
+      <div class="inline-add">
+        <input id="new-cat" placeholder="新分类名称" maxlength="8">
+        <button class="mini-btn" id="add-cat">添加</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>标签管理</h3>
+      <p class="desc">标签用来标记菜品特点，可在「今天吃什么」里作为优先条件。重命名会同步到已有菜品，删除会从菜品上移除。</p>
+      <div class="manage-list" id="tag-manage"></div>
+      <div class="inline-add">
+        <input id="new-tag" placeholder="新标签名称" maxlength="8">
+        <button class="mini-btn" id="add-tag">添加</button>
+      </div>
+    </div>
+
+    <div class="panel">
       <h3>本地备份</h3>
       <p class="desc">不配置云服务也可以用：定期导出数据文件保存，换设备时导入即可（图片也在文件里）。</p>
       <div class="row">
@@ -252,11 +336,12 @@
     <div class="panel">
       <h3>使用说明</h3>
       <p class="desc">
-        1. 「菜品」页录入菜名和图片，图片会自动压缩。<br>
-        2. 「点菜」页点选想吃的菜，点「生成菜谱」选日期和餐次保存。<br>
-        3. 「历史」页按日期查看每一顿吃了什么。<br>
-        4. 手机浏览器打开后，可「添加到主屏幕」，当作 App 使用。<br>
-        5. 建议固定同一个入口（浏览器或主屏图标）使用，不同入口的数据不互通，可用云备份同步。
+        1. 「菜品」页录入菜名和图片，图片会自动压缩，可给菜打标签。<br>
+        2. 「点菜」页点选想吃的菜，点「确认」填日期和餐次，即可加入历史。<br>
+        3. 「随机」页按分类各设几道随机搭配一顿，带优先标签的菜更容易被抽中；结果可「换一道」「移除」「加菜」，确认后加入历史。<br>
+        4. 「历史」页按日期查看每一顿吃了什么，可给每顿加一张实拍图，点图片可放大。<br>
+        5. 「设置」页可增删改分类和标签；手机浏览器可「添加到主屏幕」当 App 用。<br>
+        6. 建议固定同一个入口（浏览器或主屏图标）使用，不同入口的数据不互通，可用云备份同步。
       </p>
     </div>
   </section>
@@ -266,7 +351,7 @@
 <div id="order-bar">
   <span class="count">已选 <b id="sel-count">0</b> 道菜</span>
   <button class="text-btn" id="clear-selection">清空</button>
-  <button class="btn" id="make-meal">生成菜谱</button>
+  <button class="btn" id="make-meal">确认</button>
 </div>
 
 <!-- 加菜悬浮按钮 -->
@@ -277,6 +362,10 @@
   <button data-tab="order" class="active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M8 12V5M11 12V4M14 12V5"/></svg>
     点菜
+  </button>
+  <button data-tab="random">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/></svg>
+    随机
   </button>
   <button data-tab="dishes">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
@@ -297,10 +386,15 @@
   <h2 id="dish-dialog-title">添加菜品</h2>
   <div class="field"><label>菜名</label><input id="dish-name" placeholder="例如：番茄炒蛋" maxlength="30"></div>
   <div class="field"><label>分类</label>
-    <select id="dish-category">
-      <option>荤菜</option><option>素菜</option><option>汤羹</option>
-      <option>主食</option><option>凉菜</option><option>其他</option>
-    </select>
+    <select id="dish-category"></select>
+  </div>
+  <div class="field">
+    <label>标签（可多选，也可现场新加）</label>
+    <div class="tag-picker" id="dish-tags"></div>
+    <div class="inline-add">
+      <input id="new-dish-tag" placeholder="新标签，如：下饭" maxlength="8">
+      <button class="mini-btn" id="add-dish-tag">添加</button>
+    </div>
   </div>
   <div class="field">
     <label>图片（可选，自动压缩）</label>
@@ -313,9 +407,9 @@
   </div>
 </dialog>
 
-<!-- 生成菜谱弹窗 -->
+<!-- 确认这顿饭弹窗 -->
 <dialog id="meal-dialog">
-  <h2>生成菜谱</h2>
+  <h2>确认这顿饭</h2>
   <div class="picked-list" id="meal-picked"></div>
   <div class="field"><label>日期</label><input type="date" id="meal-date"></div>
   <div class="field"><label>餐次</label>
@@ -324,11 +418,33 @@
   <div class="field"><label>备注（可选）</label><textarea id="meal-note" placeholder="例如：朋友来家里吃饭" maxlength="200"></textarea></div>
   <div class="dialog-actions">
     <button class="btn ghost" id="meal-cancel">取消</button>
-    <button class="btn" id="meal-save">保存菜谱</button>
+    <button class="btn" id="meal-save">加入历史</button>
+  </div>
+</dialog>
+
+<!-- 从菜单加菜弹窗 -->
+<dialog id="pick-dialog">
+  <h2>从菜单加菜</h2>
+  <div class="grid" id="pick-grid" style="max-height:56vh;overflow-y:auto;padding-bottom:4px"></div>
+  <div class="empty" id="pick-empty" hidden style="padding:32px 12px">菜单里没有更多菜了</div>
+  <div class="dialog-actions">
+    <button class="btn ghost" id="pick-cancel">取消</button>
+    <button class="btn" id="pick-confirm">加入</button>
   </div>
 </dialog>
 
 <div id="toast"></div>
+
+<!-- 实拍图上传（隐藏） -->
+<input type="file" id="meal-photo-input" accept="image/*" hidden>
+
+<!-- 实拍图查看弹窗 -->
+<dialog id="photo-dialog">
+  <img id="photo-dialog-img" style="width:100%;border-radius:12px;display:block" alt="实拍图">
+  <div class="dialog-actions">
+    <button class="btn ghost" id="photo-dialog-close">关闭</button>
+  </div>
+</dialog>
 
 <script>
 'use strict';
@@ -337,7 +453,8 @@
 const $ = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CATEGORIES = ['荤菜','素菜','汤羹','主食','凉菜','其他'];
+const DEFAULT_CATEGORIES = ['荤菜','素菜','汤羹','主食','凉菜','其他'];
+const DEFAULT_TAGS = ['快手','下饭','清淡','解馋'];
 const PLACEHOLDER_COLORS = ['#e8590c','#2f9e44','#1971c2','#9c36b5','#c2255c','#f08c00','#0ca678'];
 const phColor = name => PLACEHOLDER_COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0) % PLACEHOLDER_COLORS.length];
 const todayStr = () => {
@@ -386,10 +503,18 @@ const state = {
   tab: 'order',
   dishes: [],      // 含已归档（归档菜不出现在菜单，但历史记录仍显示其图片）
   meals: [],
+  categories: [...DEFAULT_CATEGORIES],  // 可编辑的分类列表
+  tags: [...DEFAULT_TAGS],              // 可编辑的标签列表
   selected: new Set(),
   filterCat: '全部',
   editingDishId: null,
   editingImage: null, // 弹窗中新选的图片 base64
+  editingTags: new Set(), // 弹窗中当前勾选的标签
+  randTags: new Set(),    // 随机页选中的优先标签
+  randRows: [],           // 随机页「分类 + 数量」配置
+  randResult: [],         // 随机结果（dish 数组）
+  pickSelected: new Set(),// 加菜弹窗中选中的菜
+  photoMealId: null,      // 正在上传实拍图的菜谱 id
 };
 const settings = {
   github: { owner: '', repo: '', branch: 'main', token: '' },
@@ -405,8 +530,16 @@ function dishVisual(d, cls) {
     : `<div class="${cls === 'dish-img' ? 'dish-placeholder' : 'ph'}" style="background:${phColor(d.name)}">${esc(d.name[0] || '菜')}</div>`;
 }
 
+function tagsHtml(d, limit = 3) {
+  const tags = (d.tags || []).slice(0, limit);
+  if (!tags.length) return '';
+  return `<div class="dish-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
+}
+
 function renderOrder() {
-  const cats = ['全部', ...new Set(activeDishes().map(d => d.category))];
+  const used = new Set(activeDishes().map(d => d.category));
+  const cats = ['全部', ...state.categories.filter(c => used.has(c)), ...[...used].filter(c => !state.categories.includes(c))];
+  if (!cats.includes(state.filterCat)) state.filterCat = '全部';
   $('order-cats').innerHTML = cats.map(c =>
     `<button class="cat-chip ${c === state.filterCat ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
   const list = activeDishes().filter(d => state.filterCat === '全部' || d.category === state.filterCat);
@@ -416,6 +549,7 @@ function renderOrder() {
       ${dishVisual(d, 'dish-img')}
       <span class="check-badge">✓</span>
       <div class="dish-name"><span>${esc(d.name)}</span><span class="cat-tag">${esc(d.category)}</span></div>
+      ${tagsHtml(d, 2)}
     </button>`).join('');
   const n = state.selected.size;
   $('order-bar').classList.toggle('show', state.tab === 'order' && n > 0);
@@ -433,6 +567,7 @@ function renderManage() {
         <button class="mini-btn" data-del="${d.id}">删除</button>
       </div>
       <div class="dish-name"><span>${esc(d.name)}</span><span class="cat-tag">${esc(d.category)}</span></div>
+      ${tagsHtml(d, 3)}
     </div>`).join('');
 }
 
@@ -453,6 +588,7 @@ function renderHistory() {
         <span class="spacer"></span>
         <button class="text-btn danger" data-del-meal="${m.id}" style="padding:2px 6px">删除</button>
       </div>
+      ${m.photo ? `<img class="meal-photo" src="${m.photo}" alt="实拍图" data-view-photo="${m.id}">` : ''}
       <div class="meal-dishes">${m.items.map(it => {
         const d = dishById(it.dishId);
         const img = d && d.image
@@ -461,6 +597,11 @@ function renderHistory() {
         return `<div class="meal-dish">${img}<div class="n">${esc(it.name)}</div></div>`;
       }).join('')}</div>
       ${m.note ? `<div class="meal-note">${esc(m.note)}</div>` : ''}
+      <div class="meal-foot">
+        <button class="text-btn" data-photo-upload="${m.id}">${m.photo ? '换实拍图' : '＋ 添加实拍图'}</button>
+        <span class="spacer"></span>
+        ${m.photo ? `<button class="text-btn danger" data-photo-del="${m.id}">删除实拍图</button>` : ''}
+      </div>
     </div>`;
   }
   $('history-list').innerHTML = html;
@@ -471,12 +612,154 @@ function renderHeader() {
   $('header-sub').textContent = n ? `${n} 道菜 · ${state.meals.length} 顿记录` : '';
 }
 
-function renderAll() { renderOrder(); renderManage(); renderHistory(); renderHeader(); }
+function renderAll() { renderOrder(); renderManage(); renderHistory(); renderHeader(); renderRandom(); }
+
+/* ---------- 今天吃什么（随机搭配） ---------- */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function orderByPref(pool) {
+  const hasPref = d => (d.tags || []).some(t => state.randTags.has(t));
+  return [...shuffle(pool.filter(hasPref)), ...shuffle(pool.filter(d => !hasPref(d)))];
+}
+
+function saveRandRows() {
+  kvSet('randRows', state.randRows).catch(() => {});
+}
+
+function renderRandomTags() {
+  $('rand-tags').innerHTML = state.tags.map(t =>
+    `<button class="tag-chip ${state.randTags.has(t) ? 'active' : ''}" data-rtag="${esc(t)}">${esc(t)}</button>`).join('');
+  if (!state.tags.length) $('rand-tags').innerHTML = '<span class="cloud-status">还没有标签，可在「设置 → 标签管理」里添加</span>';
+}
+
+// 分类本身可以做随机项，因此每行 = 分类 + 数量
+function defaultRandRows() {
+  const pick = kw => state.categories.find(c => c.includes(kw));
+  const rows = [];
+  const meat = pick('荤') || state.categories[0];
+  const veg = pick('素') || state.categories[1];
+  if (meat) rows.push({ cat: meat, n: 2 });
+  if (veg && veg !== meat) rows.push({ cat: veg, n: 1 });
+  return rows.length ? rows : [{ cat: state.categories[0] || '', n: 2 }];
+}
+
+function renderRandRows() {
+  $('rand-rows').innerHTML = state.randRows.map((row, i) => `
+    <div class="rand-row">
+      <select data-row-cat="${i}">
+        ${state.categories.map(c => `<option ${c === row.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+      </select>
+      <input type="number" data-row-n="${i}" min="0" max="9" value="${row.n}">
+      <span>道</span>
+      ${state.randRows.length > 1 ? `<button class="mini-btn" data-row-del="${i}">×</button>` : ''}
+    </div>`).join('');
+}
+
+function renderRandomResult() {
+  const result = state.randResult;
+  $('random-empty').hidden = result.length > 0;
+  $('random-actions').classList.toggle('show', result.length > 0);
+  $('random-grid').innerHTML = result.map(d => `
+    <div class="dish-card">
+      ${dishVisual(d, 'dish-img')}
+      <div class="card-actions">
+        <button class="mini-btn" data-swap="${d.id}">换一道</button>
+        <button class="mini-btn" data-remove="${d.id}">移除</button>
+      </div>
+      <div class="dish-name"><span>${esc(d.name)}</span><span class="cat-tag">${esc(d.category)}</span></div>
+      ${tagsHtml(d, 2)}
+    </div>`).join('');
+}
+
+function renderRandom() { renderRandomTags(); renderRandRows(); renderRandomResult(); }
+
+function doRandom() {
+  const pickedIds = new Set();
+  const picked = [];
+  let wanted = 0;
+  for (const row of state.randRows) {
+    const n = Math.min(9, Math.max(0, parseInt(row.n, 10) || 0));
+    if (!n) continue;
+    wanted += n;
+    const pool = orderByPref(
+      activeDishes().filter(d => d.category === row.cat && !pickedIds.has(d.id))
+    );
+    for (const d of pool.slice(0, n)) {
+      picked.push(d);
+      pickedIds.add(d.id);
+    }
+  }
+  if (!wanted) return toast('至少选一道菜吧');
+  if (!picked.length) return toast('这些分类下还没有菜，先去「菜品」页加菜吧');
+  if (picked.length < wanted) toast('菜不够，先凑这些');
+  state.randResult = picked;
+  renderRandomResult();
+}
+
+function swapRandom(id) {
+  const dish = state.randResult.find(d => d.id === id);
+  if (!dish) return;
+  const exclude = new Set(state.randResult.map(d => d.id));
+  const cands = activeDishes().filter(d => d.category === dish.category && !exclude.has(d.id));
+  if (!cands.length) return toast('这个分类暂时没有别的菜了');
+  const pref = cands.filter(d => (d.tags || []).some(t => state.randTags.has(t)));
+  const pool = pref.length ? pref : cands;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  state.randResult = state.randResult.map(d => (d.id === id ? pick : d));
+  renderRandomResult();
+}
+
+function removeRandomDish(id) {
+  state.randResult = state.randResult.filter(d => d.id !== id);
+  renderRandomResult();
+}
+
+/* ---- 随机结果里手动加菜 ---- */
+function openPickDialog() {
+  state.pickSelected = new Set();
+  const inResult = new Set(state.randResult.map(d => d.id));
+  const list = activeDishes().filter(d => !inResult.has(d.id));
+  $('pick-empty').hidden = list.length > 0;
+  $('pick-grid').innerHTML = list.map(d => `
+    <button class="dish-card" data-pick="${d.id}">
+      ${dishVisual(d, 'dish-img')}
+      <span class="check-badge">✓</span>
+      <div class="dish-name"><span>${esc(d.name)}</span><span class="cat-tag">${esc(d.category)}</span></div>
+    </button>`).join('');
+  $('pick-dialog').showModal();
+}
+
+function renderPickGrid() {
+  document.querySelectorAll('#pick-grid .dish-card').forEach(card => {
+    card.classList.toggle('selected', state.pickSelected.has(card.dataset.pick));
+  });
+}
+
+function confirmPick() {
+  for (const id of state.pickSelected) {
+    const d = dishById(id);
+    if (d) state.randResult.push(d);
+  }
+  $('pick-dialog').close();
+  renderRandomResult();
+}
+
+function saveRandomMeal() {
+  if (!state.randResult.length) return;
+  state.selected = new Set(state.randResult.map(d => d.id));
+  openMealDialog();
+}
 
 /* ---------- 页面切换 ---------- */
 function switchTab(tab) {
   state.tab = tab;
-  for (const t of ['order','dishes','history','settings']) $('page-' + t).hidden = t !== tab;
+  for (const t of ['order','random','dishes','history','settings']) $('page-' + t).hidden = t !== tab;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   $('fab-add').classList.toggle('show', tab === 'dishes');
   $('order-bar').classList.toggle('show', tab === 'order' && state.selected.size > 0);
@@ -501,12 +784,25 @@ async function compressImage(file, maxSize = 700, quality = 0.75) {
   });
 }
 
+function renderDishTags() {
+  $('dish-tags').innerHTML = state.tags.length
+    ? state.tags.map(t =>
+        `<button class="tag-chip ${state.editingTags.has(t) ? 'active' : ''}" data-dtag="${esc(t)}">${esc(t)}</button>`).join('')
+    : '<span class="cloud-status">还没有标签，可在下方新加</span>';
+}
+
 function openDishDialog(dish) {
   state.editingDishId = dish ? dish.id : null;
   state.editingImage = null;
+  state.editingTags = new Set(dish && dish.tags ? dish.tags : []);
   $('dish-dialog-title').textContent = dish ? '编辑菜品' : '添加菜品';
   $('dish-name').value = dish ? dish.name : '';
-  $('dish-category').value = dish ? dish.category : CATEGORIES[0];
+  const cats = [...state.categories];
+  if (dish && dish.category && !cats.includes(dish.category)) cats.push(dish.category);
+  $('dish-category').innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join('');
+  $('dish-category').value = dish ? dish.category : (cats[0] || '');
+  $('new-dish-tag').value = '';
+  renderDishTags();
   $('dish-image').value = '';
   const preview = $('dish-preview');
   if (dish && dish.image) { preview.src = dish.image; preview.hidden = false; }
@@ -522,6 +818,7 @@ async function saveDish() {
     id: old ? old.id : uid(),
     name,
     category: $('dish-category').value,
+    tags: [...state.editingTags],
     image: state.editingImage || (old ? old.image : ''),
     archived: false,
     updatedAt: Date.now(),
@@ -544,6 +841,111 @@ async function deleteDish(id) {
   state.selected.delete(id);
   renderAll();
   scheduleAutoBackup();
+}
+
+/* ---------- 分类与标签管理 ---------- */
+async function persistTaxonomy() {
+  await kvSet('categories', state.categories);
+  await kvSet('tags', state.tags);
+  scheduleAutoBackup();
+}
+
+function renderTaxonomy() {
+  $('cat-manage').innerHTML = state.categories.map(c =>
+    `<span class="manage-chip">${esc(c)}
+      <button data-cat-edit="${esc(c)}" title="重命名">✎</button>
+      <button data-cat-del="${esc(c)}" title="删除">×</button>
+    </span>`).join('');
+  $('tag-manage').innerHTML = state.tags.map(t =>
+    `<span class="manage-chip">${esc(t)}
+      <button data-tag-edit="${esc(t)}" title="重命名">✎</button>
+      <button data-tag-del="${esc(t)}" title="删除">×</button>
+    </span>`).join('') || '<span class="cloud-status">还没有标签</span>';
+}
+
+async function addCategory() {
+  const name = $('new-cat').value.trim();
+  if (!name) return toast('请输入分类名称');
+  if (state.categories.includes(name)) return toast('已有同名分类');
+  state.categories.push(name);
+  $('new-cat').value = '';
+  await persistTaxonomy();
+  renderTaxonomy();
+  renderAll();
+  toast('已添加分类');
+}
+
+async function renameCategory(oldName) {
+  const name = (prompt('修改分类名称', oldName) || '').trim();
+  if (!name || name === oldName) return;
+  if (state.categories.includes(name)) return toast('已有同名分类');
+  state.categories = state.categories.map(c => (c === oldName ? name : c));
+  for (const d of state.dishes) {
+    if (d.category === oldName) {
+      d.category = name;
+      await idbPut('dishes', d);
+    }
+  }
+  if (state.filterCat === oldName) state.filterCat = name;
+  await persistTaxonomy();
+  renderTaxonomy();
+  renderAll();
+  toast('已重命名');
+}
+
+async function deleteCategory(name) {
+  if (state.categories.length <= 1) return toast('至少保留一个分类');
+  const count = activeDishes().filter(d => d.category === name).length;
+  if (!confirm(`删除分类「${name}」？${count ? `\n有 ${count} 道菜属于它，菜不会被删，只是不再出现在选项里。` : ''}`)) return;
+  state.categories = state.categories.filter(c => c !== name);
+  if (state.filterCat === name) state.filterCat = '全部';
+  await persistTaxonomy();
+  renderTaxonomy();
+  renderAll();
+}
+
+async function addTag() {
+  const name = $('new-tag').value.trim();
+  if (!name) return toast('请输入标签名称');
+  if (state.tags.includes(name)) return toast('已有同名标签');
+  state.tags.push(name);
+  $('new-tag').value = '';
+  await persistTaxonomy();
+  renderTaxonomy();
+  renderRandomTags();
+  toast('已添加标签');
+}
+
+async function renameTag(oldName) {
+  const name = (prompt('修改标签名称', oldName) || '').trim();
+  if (!name || name === oldName) return;
+  if (state.tags.includes(name)) return toast('已有同名标签');
+  state.tags = state.tags.map(t => (t === oldName ? name : t));
+  for (const d of state.dishes) {
+    if ((d.tags || []).includes(oldName)) {
+      d.tags = d.tags.map(t => (t === oldName ? name : t));
+      await idbPut('dishes', d);
+    }
+  }
+  if (state.randTags.has(oldName)) { state.randTags.delete(oldName); state.randTags.add(name); }
+  await persistTaxonomy();
+  renderTaxonomy();
+  renderAll();
+}
+
+async function deleteTag(name) {
+  if (!confirm(`删除标签「${name}」？会同时从所有菜品上移除。`)) return;
+  state.tags = state.tags.filter(t => t !== name);
+  for (const d of state.dishes) {
+    if ((d.tags || []).includes(name)) {
+      d.tags = d.tags.filter(t => t !== name);
+      await idbPut('dishes', d);
+    }
+  }
+  state.randTags.delete(name);
+  await persistTaxonomy();
+  renderTaxonomy();
+  renderAll();
 }
 
 /* ---------- 点菜与生成菜谱 ---------- */
@@ -594,9 +996,49 @@ async function deleteMeal(id) {
   scheduleAutoBackup();
 }
 
+/* ---------- 菜谱实拍图 ---------- */
+async function setMealPhoto(file) {
+  const meal = state.meals.find(m => m.id === state.photoMealId);
+  if (!meal) return;
+  try {
+    meal.photo = await compressImage(file, 1000, 0.72);
+    await idbPut('meals', meal);
+    renderHistory();
+    toast('实拍图已保存');
+    scheduleAutoBackup();
+  } catch {
+    toast('图片读取失败，请换一张试试');
+  }
+}
+
+async function deleteMealPhoto(id) {
+  const meal = state.meals.find(m => m.id === id);
+  if (!meal || !meal.photo) return;
+  if (!confirm('删除这顿饭的实拍图？')) return;
+  delete meal.photo;
+  await idbPut('meals', meal);
+  renderHistory();
+  toast('已删除实拍图');
+  scheduleAutoBackup();
+}
+
+function openPhotoView(id) {
+  const meal = state.meals.find(m => m.id === id);
+  if (!meal || !meal.photo) return;
+  $('photo-dialog-img').src = meal.photo;
+  $('photo-dialog').showModal();
+}
+
 /* ---------- 导入导出 ---------- */
 function exportData() {
-  const payload = { version: 1, exportedAt: new Date().toISOString(), dishes: state.dishes, meals: state.meals };
+  const payload = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    categories: state.categories,
+    tags: state.tags,
+    dishes: state.dishes,
+    meals: state.meals,
+  };
   const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -612,17 +1054,28 @@ async function importData(file) {
   catch { return toast('文件格式不正确'); }
   if (!data || !Array.isArray(data.dishes) || !Array.isArray(data.meals)) return toast('不是有效的备份文件');
   if (!confirm(`备份包含 ${data.dishes.length} 道菜、${data.meals.length} 条菜谱。\n导入将覆盖本机现有数据，确定继续？`)) return;
-  await replaceLocalData(data.dishes, data.meals);
+  await replaceLocalData(data.dishes, data.meals, data);
   toast('导入成功');
 }
 
-async function replaceLocalData(dishes, meals) {
+async function replaceLocalData(dishes, meals, taxonomy) {
   await idbClear('dishes'); await idbClear('meals');
-  for (const d of dishes) await idbPut('dishes', d);
+  for (const d of dishes) {
+    if (!Array.isArray(d.tags)) d.tags = [];
+    await idbPut('dishes', d);
+  }
   for (const m of meals) await idbPut('meals', m);
   state.dishes = dishes; state.meals = meals;
+  if (taxonomy) {
+    if (Array.isArray(taxonomy.categories) && taxonomy.categories.length) state.categories = taxonomy.categories;
+    if (Array.isArray(taxonomy.tags)) state.tags = taxonomy.tags;
+    await kvSet('categories', state.categories);
+    await kvSet('tags', state.tags);
+  }
   state.selected.clear();
+  state.randResult = [];
   renderAll();
+  renderTaxonomy();
 }
 
 /* ---------- GitHub 私有仓库备份 ---------- */
@@ -672,8 +1125,10 @@ async function cloudBackup(manual) {
     const metaResp = await gh(ghPath() + ghRef());
     const sha = metaResp ? (await metaResp.json()).sha : null;
     const payload = {
-      version: 1,
+      version: 2,
       updatedAt: new Date().toISOString(),
+      categories: state.categories,
+      tags: state.tags,
       dishes: state.dishes,
       meals: state.meals,
     };
@@ -707,7 +1162,7 @@ async function cloudRestore() {
       toast('备份文件格式不正确');
       return;
     }
-    await replaceLocalData(data.dishes, data.meals);
+    await replaceLocalData(data.dishes, data.meals, data);
     toast(`恢复成功：${data.dishes.length} 道菜、${data.meals.length} 条菜谱`);
   } catch (e) {
     console.error(e);
@@ -731,6 +1186,7 @@ function renderSettings() {
   $('cloud-status').textContent = cloudReady()
     ? `云配置已保存：${settings.github.owner}/${settings.github.repo}（${settings.github.branch}），可以备份 / 恢复。`
     : '尚未配置云服务，当前数据仅保存在本机。';
+  renderTaxonomy();
 }
 
 async function saveCloudConfig() {
@@ -785,8 +1241,23 @@ function bindEvents() {
 
   $('history-list').addEventListener('click', e => {
     const del = e.target.closest('[data-del-meal]');
+    const upload = e.target.closest('[data-photo-upload]');
+    const photoDel = e.target.closest('[data-photo-del]');
+    const view = e.target.closest('[data-view-photo]');
     if (del) deleteMeal(del.dataset.delMeal);
+    if (upload) {
+      state.photoMealId = upload.dataset.photoUpload;
+      $('meal-photo-input').value = '';
+      $('meal-photo-input').click();
+    }
+    if (photoDel) deleteMealPhoto(photoDel.dataset.photoDel);
+    if (view) openPhotoView(view.dataset.viewPhoto);
   });
+  $('meal-photo-input').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) setMealPhoto(file);
+  });
+  $('photo-dialog-close').addEventListener('click', () => $('photo-dialog').close());
 
   $('save-cloud').addEventListener('click', () => saveCloudConfig());
   $('btn-backup').addEventListener('click', () => cloudBackup(true));
@@ -804,12 +1275,109 @@ function bindEvents() {
     if (file) importData(file).catch(err => toast('导入失败：' + err.message));
     e.target.value = '';
   });
+
+  // 菜品弹窗里的标签选择
+  $('dish-tags').addEventListener('click', e => {
+    const chip = e.target.closest('[data-dtag]');
+    if (!chip) return;
+    const tag = chip.dataset.dtag;
+    state.editingTags.has(tag) ? state.editingTags.delete(tag) : state.editingTags.add(tag);
+    renderDishTags();
+  });
+  $('add-dish-tag').addEventListener('click', async () => {
+    const name = $('new-dish-tag').value.trim();
+    if (!name) return toast('请输入标签名称');
+    if (!state.tags.includes(name)) {
+      state.tags.push(name);
+      await persistTaxonomy();
+    }
+    state.editingTags.add(name);
+    $('new-dish-tag').value = '';
+    renderDishTags();
+  });
+
+  // 今天吃什么
+  $('rand-tags').addEventListener('click', e => {
+    const chip = e.target.closest('[data-rtag]');
+    if (!chip) return;
+    const tag = chip.dataset.rtag;
+    state.randTags.has(tag) ? state.randTags.delete(tag) : state.randTags.add(tag);
+    renderRandomTags();
+  });
+  $('do-random').addEventListener('click', doRandom);
+  $('rand-reroll').addEventListener('click', doRandom);
+  $('rand-save').addEventListener('click', saveRandomMeal);
+  $('rand-add').addEventListener('click', openPickDialog);
+  $('random-grid').addEventListener('click', e => {
+    const swapBtn = e.target.closest('[data-swap]');
+    const removeBtn = e.target.closest('[data-remove]');
+    if (swapBtn) swapRandom(swapBtn.dataset.swap);
+    if (removeBtn) removeRandomDish(removeBtn.dataset.remove);
+  });
+
+  // 随机项：分类 + 数量，可增删
+  $('rand-rows').addEventListener('change', e => {
+    const nIdx = e.target.dataset.rowN;
+    const cIdx = e.target.dataset.rowCat;
+    if (nIdx !== undefined) state.randRows[+nIdx].n = parseInt(e.target.value, 10) || 0;
+    if (cIdx !== undefined) state.randRows[+cIdx].cat = e.target.value;
+    saveRandRows();
+  });
+  $('rand-rows').addEventListener('click', e => {
+    const del = e.target.closest('[data-row-del]');
+    if (!del) return;
+    state.randRows.splice(+del.dataset.rowDel, 1);
+    renderRandRows();
+    saveRandRows();
+  });
+  $('add-rand-row').addEventListener('click', () => {
+    if (state.randRows.length >= 5) return toast('最多 5 组');
+    state.randRows.push({ cat: state.categories[0] || '', n: 1 });
+    renderRandRows();
+    saveRandRows();
+  });
+
+  // 加菜弹窗
+  $('pick-grid').addEventListener('click', e => {
+    const card = e.target.closest('[data-pick]');
+    if (!card) return;
+    const id = card.dataset.pick;
+    state.pickSelected.has(id) ? state.pickSelected.delete(id) : state.pickSelected.add(id);
+    renderPickGrid();
+  });
+  $('pick-cancel').addEventListener('click', () => $('pick-dialog').close());
+  $('pick-confirm').addEventListener('click', confirmPick);
+
+  // 分类 / 标签管理
+  $('cat-manage').addEventListener('click', e => {
+    const edit = e.target.closest('[data-cat-edit]');
+    const del = e.target.closest('[data-cat-del]');
+    if (edit) renameCategory(edit.dataset.catEdit);
+    if (del) deleteCategory(del.dataset.catDel);
+  });
+  $('tag-manage').addEventListener('click', e => {
+    const edit = e.target.closest('[data-tag-edit]');
+    const del = e.target.closest('[data-tag-del]');
+    if (edit) renameTag(edit.dataset.tagEdit);
+    if (del) deleteTag(del.dataset.tagDel);
+  });
+  $('add-cat').addEventListener('click', () => addCategory().catch(e => toast('添加失败：' + e.message)));
+  $('add-tag').addEventListener('click', () => addTag().catch(e => toast('添加失败：' + e.message)));
+  $('new-cat').addEventListener('keydown', e => { if (e.key === 'Enter') addCategory(); });
+  $('new-tag').addEventListener('keydown', e => { if (e.key === 'Enter') addTag(); });
 }
 
 /* ---------- 启动 ---------- */
 (async function init() {
   try {
     [state.dishes, state.meals] = await Promise.all([idbAll('dishes'), idbAll('meals')]);
+    const savedCats = await kvGet('categories');
+    if (Array.isArray(savedCats) && savedCats.length) state.categories = savedCats;
+    const savedTags = await kvGet('tags');
+    if (Array.isArray(savedTags)) state.tags = savedTags;
+    const savedRows = await kvGet('randRows');
+    state.randRows = (Array.isArray(savedRows) && savedRows.length) ? savedRows : defaultRandRows();
+    for (const d of state.dishes) if (!Array.isArray(d.tags)) d.tags = [];
     const ghCfg = await kvGet('github');
     if (ghCfg) settings.github = ghCfg;
     settings.autoBackup = !!(await kvGet('autoBackup'));
