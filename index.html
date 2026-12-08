@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8590c">
+<title>私房点菜</title>
+<style>
+  :root {
+    --primary: #e8590c;
+    --primary-light: #fff0e6;
+    --bg: #faf7f4;
+    --card: #ffffff;
+    --text: #33312e;
+    --muted: #948d85;
+    --border: #efe8e1;
+    --danger: #d6336c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 15px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text);
+    max-width: 640px; margin: 0 auto;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input, select, textarea { font-family: inherit; font-size: 1rem; }
+
+  /* 顶栏 */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg); padding: 16px 16px 10px;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  header h1 { font-size: 1.35rem; }
+  header .sub { color: var(--muted); font-size: .8rem; }
+
+  main { padding: 0 16px; }
+  section[hidden] { display: none; }
+
+  /* 分类筛选 */
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: .85rem; color: var(--muted);
+  }
+  .cat-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* 菜品网格 */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 12px; }
+  .dish-card {
+    background: var(--card); border-radius: 14px; overflow: hidden;
+    border: 2px solid transparent; position: relative;
+    box-shadow: 0 1px 4px rgba(60,40,20,.05);
+    text-align: left; width: 100%;
+  }
+  .dish-card.selected { border-color: var(--primary); }
+  .dish-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #f1ebe4; }
+  .dish-placeholder {
+    width: 100%; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center;
+    font-size: 2.6rem; color: #fff; font-weight: 600;
+  }
+  .dish-name { padding: 10px 12px; font-size: .95rem; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .dish-name .cat-tag { font-size: .68rem; color: var(--muted); flex-shrink: 0; }
+  .check-badge {
+    position: absolute; top: 8px; right: 8px; width: 26px; height: 26px;
+    border-radius: 50%; background: var(--primary); color: #fff;
+    display: none; align-items: center; justify-content: center; font-size: .95rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  }
+  .dish-card.selected .check-badge { display: flex; }
+  .card-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+  .mini-btn {
+    background: rgba(255,255,255,.92); border-radius: 8px; padding: 4px 8px;
+    font-size: .75rem; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12);
+  }
+
+  /* 空状态 */
+  .empty { text-align: center; color: var(--muted); padding: 56px 24px; font-size: .9rem; line-height: 1.9; }
+
+  /* 底部点菜操作栏 */
+  #order-bar {
+    position: fixed; left: 0; right: 0; z-index: 11;
+    bottom: calc(60px + env(safe-area-inset-bottom));
+    max-width: 640px; margin: 0 auto; padding: 8px 16px;
+    display: none; gap: 10px; align-items: center;
+    background: linear-gradient(transparent, var(--bg) 40%);
+  }
+  #order-bar.show { display: flex; }
+  #order-bar .count { flex: 1; font-size: .9rem; }
+  #order-bar .count b { color: var(--primary); }
+
+  .btn {
+    background: var(--primary); color: #fff; border-radius: 10px;
+    padding: 10px 18px; font-size: .95rem;
+  }
+  .btn:disabled { opacity: .5; }
+  .btn.block { display: block; width: 100%; }
+  .btn.ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn.small { padding: 7px 12px; font-size: .85rem; }
+  .text-btn { color: var(--muted); font-size: .85rem; padding: 8px; }
+  .text-btn.danger { color: var(--danger); }
+
+  /* 底部导航 */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 12;
+    max-width: 640px; margin: 0 auto;
+    display: flex; background: var(--card); border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex: 1; padding: 9px 0 7px; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .7rem;
+  }
+  nav button.active { color: var(--primary); }
+  nav svg { width: 22px; height: 22px; }
+
+  /* 弹窗 */
+  dialog {
+    border: none; border-radius: 18px 18px 0 0; padding: 20px;
+    width: 100%; max-width: 640px; margin: auto auto 0;
+    position: fixed; bottom: 0; max-height: 88vh; overflow-y: auto;
+  }
+  dialog::backdrop { background: rgba(30,20,10,.45); }
+  dialog h2 { font-size: 1.1rem; margin-bottom: 16px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; background: #fdfcfa;
+  }
+  .field textarea { resize: vertical; min-height: 64px; }
+  .img-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
+  .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .dialog-actions .btn { flex: 1; }
+
+  /* 已选菜横排 */
+  .picked-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .picked-item { display: flex; align-items: center; gap: 6px; background: var(--primary-light); border-radius: 8px; padding: 4px 8px 4px 4px; font-size: .82rem; }
+  .picked-item img, .picked-item .tiny-ph { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; }
+  .picked-item .tiny-ph { display: flex; align-items: center; justify-content: center; color: #fff; font-size: .85rem; }
+
+  /* 历史 */
+  .date-group { margin: 18px 0 8px; font-size: .92rem; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+  .date-group .week { color: var(--muted); font-weight: 400; font-size: .78rem; }
+  .meal-card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(60,40,20,.05); }
+  .meal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .meal-type { background: var(--primary-light); color: var(--primary); font-size: .72rem; padding: 3px 10px; border-radius: 999px; }
+  .meal-head .spacer { flex: 1; }
+  .meal-dishes { display: flex; flex-wrap: wrap; gap: 10px; }
+  .meal-dish { width: 72px; text-align: center; font-size: .72rem; }
+  .meal-dish img, .meal-dish .ph { width: 72px; height: 56px; border-radius: 8px; object-fit: cover; }
+  .meal-dish .ph { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.2rem; }
+  .meal-dish .n { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meal-note { margin-top: 10px; font-size: .8rem; color: var(--muted); }
+
+  /* 设置 */
+  .panel { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .panel h3 { font-size: .95rem; margin-bottom: 10px; }
+  .panel p.desc { font-size: .78rem; color: var(--muted); line-height: 1.8; margin-bottom: 10px; }
+  .panel .row { display: flex; gap: 10px; margin-top: 10px; }
+  .panel .row .btn { flex: 1; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: .88rem; }
+  .cloud-status { font-size: .78rem; margin-top: 8px; color: var(--muted); }
+
+  #toast {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(130px + env(safe-area-inset-bottom));
+    background: rgba(30,25,20,.88); color: #fff; padding: 10px 20px;
+    border-radius: 999px; font-size: .85rem; z-index: 99;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+    max-width: 86%; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+  .fab {
+    position: fixed; right: 20px; z-index: 11;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-size: 1.7rem;
+    box-shadow: 0 4px 14px rgba(232,89,12,.4);
+    display: none; align-items: center; justify-content: center;
+  }
+  .fab.show { display: flex; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>私房点菜</h1>
+  <span class="sub" id="header-sub"></span>
+</header>
+
+<main>
+  <!-- 点菜 -->
+  <section id="page-order">
+    <div class="cats" id="order-cats"></div>
+    <div class="grid" id="order-grid"></div>
+    <div class="empty" id="order-empty" hidden>还没有菜品<br>先去「菜品」页加几道拿手菜吧</div>
+    <div style="height:56px"></div>
+  </section>
+
+  <!-- 菜品管理 -->
+  <section id="page-dishes" hidden>
+    <div class="grid" id="manage-grid" style="margin-top:8px"></div>
+    <div class="empty" id="manage-empty" hidden>点右下角「+」添加第一道菜<br>建议给每道菜配一张图片</div>
+  </section>
+
+  <!-- 历史 -->
+  <section id="page-history" hidden>
+    <div id="history-list" style="margin-top:4px"></div>
+    <div class="empty" id="history-empty" hidden>还没有菜谱记录<br>去「点菜」页选几道菜，生成第一顿菜谱</div>
+  </section>
+
+  <!-- 设置 -->
+  <section id="page-settings" hidden>
+    <div class="panel" style="margin-top:8px">
+      <h3>云端备份（LeanCloud）</h3>
+      <p class="desc">
+        数据默认保存在本机浏览器，长期有效。为防止换手机、清缓存丢失，可配置免费的 LeanCloud 云数据库做备份。<br>
+        步骤：leancloud.cn 注册 → 创建应用（开发版，免费）→ 控制台「设置 → 应用凭证」获取 App ID / App Key，「设置 → 域名绑定」查看 REST API 服务器地址 → 填入下方保存。<br>
+        注意：密钥保存在本机，任何拿到你页面链接和密钥的人都能读写云端数据，请勿公开分享。
+      </p>
+      <div class="field"><label>App ID</label><input id="lc-appid" placeholder="例如 abcdefg..."></div>
+      <div class="field"><label>App Key</label><input id="lc-appkey" placeholder="例如 hijklmn..."></div>
+      <div class="field"><label>REST API 服务器地址</label><input id="lc-server" placeholder="https://xxx.lncldapi.com"></div>
+      <button class="btn block" id="save-cloud">保存云配置</button>
+      <div class="cloud-status" id="cloud-status"></div>
+      <div class="row">
+        <button class="btn ghost small" id="btn-backup">备份到云端</button>
+        <button class="btn ghost small" id="btn-restore">从云端恢复</button>
+      </div>
+      <div class="switch-row">
+        <span>数据变更后自动备份</span>
+        <input type="checkbox" id="auto-backup" style="width:20px;height:20px">
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>本地备份</h3>
+      <p class="desc">不配置云服务也可以用：定期导出数据文件保存，换设备时导入即可（图片也在文件里）。</p>
+      <div class="row">
+        <button class="btn ghost small" id="btn-export">导出数据文件</button>
+        <button class="btn ghost small" id="btn-import">导入数据文件</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" hidden>
+    </div>
+
+    <div class="panel">
+      <h3>使用说明</h3>
+      <p class="desc">
+        1. 「菜品」页录入菜名和图片，图片会自动压缩。<br>
+        2. 「点菜」页点选想吃的菜，点「生成菜谱」选日期和餐次保存。<br>
+        3. 「历史」页按日期查看每一顿吃了什么。<br>
+        4. 手机浏览器打开后，可「添加到主屏幕」，当作 App 使用。<br>
+        5. 建议固定同一个入口（浏览器或主屏图标）使用，不同入口的数据不互通，可用云备份同步。
+      </p>
+    </div>
+  </section>
+</main>
+
+<!-- 点菜操作栏 -->
+<div id="order-bar">
+  <span class="count">已选 <b id="sel-count">0</b> 道菜</span>
+  <button class="text-btn" id="clear-selection">清空</button>
+  <button class="btn" id="make-meal">生成菜谱</button>
+</div>
+
+<!-- 加菜悬浮按钮 -->
+<button class="fab" id="fab-add">+</button>
+
+<!-- 底部导航 -->
+<nav>
+  <button data-tab="order" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M8 12V5M11 12V4M14 12V5"/></svg>
+    点菜
+  </button>
+  <button data-tab="dishes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
+    菜品
+  </button>
+  <button data-tab="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
+    历史
+  </button>
+  <button data-tab="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+    设置
+  </button>
+</nav>
+
+<!-- 菜品编辑弹窗 -->
+<dialog id="dish-dialog">
+  <h2 id="dish-dialog-title">添加菜品</h2>
+  <div class="field"><label>菜名</label><input id="dish-name" placeholder="例如：番茄炒蛋" maxlength="30"></div>
+  <div class="field"><label>分类</label>
+    <select id="dish-category">
+      <option>荤菜</option><option>素菜</option><option>汤羹</option>
+      <option>主食</option><option>凉菜</option><option>其他</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>图片（可选，自动压缩）</label>
+    <input type="file" id="dish-image" accept="image/*">
+    <img class="img-preview" id="dish-preview" hidden>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn ghost" id="dish-cancel">取消</button>
+    <button class="btn" id="dish-save">保存</button>
+  </div>
+</dialog>
+
+<!-- 生成菜谱弹窗 -->
+<dialog id="meal-dialog">
+  <h2>生成菜谱</h2>
+  <div class="picked-list" id="meal-picked"></div>
+  <div class="field"><label>日期</label><input type="date" id="meal-date"></div>
+  <div class="field"><label>餐次</label>
+    <select id="meal-type"><option>午餐</option><option>晚餐</option><option>早餐</option><option>夜宵</option></select>
+  </div>
+  <div class="field"><label>备注（可选）</label><textarea id="meal-note" placeholder="例如：朋友来家里吃饭" maxlength="200"></textarea></div>
+  <div class="dialog-actions">
+    <button class="btn ghost" id="meal-cancel">取消</button>
+    <button class="btn" id="meal-save">保存菜谱</button>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+/* ---------- 工具 ---------- */
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATEGORIES = ['荤菜','素菜','汤羹','主食','凉菜','其他'];
+const PLACEHOLDER_COLORS = ['#e8590c','#2f9e44','#1971c2','#9c36b5','#c2255c','#f08c00','#0ca678'];
+const phColor = name => PLACEHOLDER_COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0) % PLACEHOLDER_COLORS.length];
+const todayStr = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+};
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/* ---------- 本地数据库 IndexedDB ---------- */
+const dbp = new Promise((resolve, reject) => {
+  const req = indexedDB.open('sifang-diancai', 1);
+  req.onupgradeneeded = () => {
+    const db = req.result;
+    db.createObjectStore('dishes', { keyPath: 'id' });
+    db.createObjectStore('meals', { keyPath: 'id' });
+    db.createObjectStore('kv', { keyPath: 'k' });
+  };
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+async function idbOp(store, mode, fn) {
+  const db = await dbp;
+  return new Promise((resolve, reject) => {
+    const req = fn(db.transaction(store, mode).objectStore(store));
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+const idbAll = s => idbOp(s, 'readonly', st => st.getAll());
+const idbPut = (s, v) => idbOp(s, 'readwrite', st => st.put(v));
+const idbDel = (s, k) => idbOp(s, 'readwrite', st => st.delete(k));
+const idbClear = s => idbOp(s, 'readwrite', st => st.clear());
+const kvGet = async k => (await idbOp('kv', 'readonly', st => st.get(k)))?.v;
+const kvSet = (k, v) => idbPut('kv', { k, v });
+
+/* ---------- 全局状态 ---------- */
+const state = {
+  tab: 'order',
+  dishes: [],      // 含已归档（归档菜不出现在菜单，但历史记录仍显示其图片）
+  meals: [],
+  selected: new Set(),
+  filterCat: '全部',
+  editingDishId: null,
+  editingImage: null, // 弹窗中新选的图片 base64
+};
+const settings = { cloud: { appId: '', appKey: '', server: '' }, autoBackup: false };
+const activeDishes = () => state.dishes.filter(d => !d.archived);
+const dishById = id => state.dishes.find(d => d.id === id);
+
+/* ---------- 渲染 ---------- */
+function dishVisual(d, cls) {
+  return d.image
+    ? `<img class="${cls}" src="${d.image}" alt="">`
+    : `<div class="${cls === 'dish-img' ? 'dish-placeholder' : 'ph'}" style="background:${phColor(d.name)}">${esc(d.name[0] || '菜')}</div>`;
+}
+
+function renderOrder() {
+  const cats = ['全部', ...new Set(activeDishes().map(d => d.category))];
+  $('order-cats').innerHTML = cats.map(c =>
+    `<button class="cat-chip ${c === state.filterCat ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const list = activeDishes().filter(d => state.filterCat === '全部' || d.category === state.filterCat);
+  $('order-empty').hidden = activeDishes().length > 0;
+  $('order-grid').innerHTML = list.map(d => `
+    <button class="dish-card ${state.selected.has(d.id) ? 'selected' : ''}" data-id="${d.id}">
+      ${dishVisual(d, 'dish-img')}
+      <span class="check-badge">✓</span>
+      <div class="dish-name"><span>${esc(d.name)}</span><span class="cat-tag">${esc(d.category)}</span></div>
+    </button>`).join('');
+  const n = state.selected.size;
+  $('order-bar').classList.toggle('show', state.tab === 'order' && n > 0);
+  $('sel-count').textContent = n;
+}
+
+function renderManage() {
+  const list = activeDishes();
+  $('manage-empty').hidden = list.length > 0;
+  $('manage-grid').innerHTML = list.map(d => `
+    <div class="dish-card">
+      ${dishVisual(d, 'dish-img')}
+      <div class="card-actions">
+        <button class="mini-btn" data-edit="${d.id}">编辑</button>
+        <button class="mini-btn" data-del="${d.id}">删除</button>
+      </div>
+      <div class="dish-name"><span>${esc(d.name)}</span><span class="cat-tag">${esc(d.category)}</span></div>
+    </div>`).join('');
+}
+
+function renderHistory() {
+  const meals = [...state.meals].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  $('history-empty').hidden = meals.length > 0;
+  const weeks = ['周日','周一','周二','周三','周四','周五','周六'];
+  let html = '', lastDate = '';
+  for (const m of meals) {
+    if (m.date !== lastDate) {
+      lastDate = m.date;
+      const w = weeks[new Date(m.date + 'T00:00:00').getDay()];
+      html += `<div class="date-group">${m.date}<span class="week">${w}</span></div>`;
+    }
+    html += `<div class="meal-card">
+      <div class="meal-head">
+        <span class="meal-type">${esc(m.type)}</span>
+        <span class="spacer"></span>
+        <button class="text-btn danger" data-del-meal="${m.id}" style="padding:2px 6px">删除</button>
+      </div>
+      <div class="meal-dishes">${m.items.map(it => {
+        const d = dishById(it.dishId);
+        const img = d && d.image
+          ? `<img src="${d.image}" alt="">`
+          : `<div class="ph" style="background:${phColor(it.name)}">${esc(it.name[0] || '菜')}</div>`;
+        return `<div class="meal-dish">${img}<div class="n">${esc(it.name)}</div></div>`;
+      }).join('')}</div>
+      ${m.note ? `<div class="meal-note">${esc(m.note)}</div>` : ''}
+    </div>`;
+  }
+  $('history-list').innerHTML = html;
+}
+
+function renderHeader() {
+  const n = activeDishes().length;
+  $('header-sub').textContent = n ? `${n} 道菜 · ${state.meals.length} 顿记录` : '';
+}
+
+function renderAll() { renderOrder(); renderManage(); renderHistory(); renderHeader(); }
+
+/* ---------- 页面切换 ---------- */
+function switchTab(tab) {
+  state.tab = tab;
+  for (const t of ['order','dishes','history','settings']) $('page-' + t).hidden = t !== tab;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  $('fab-add').classList.toggle('show', tab === 'dishes');
+  $('order-bar').classList.toggle('show', tab === 'order' && state.selected.size > 0);
+}
+
+/* ---------- 菜品管理 ---------- */
+async function compressImage(file, maxSize = 700, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+    img.src = url;
+  });
+}
+
+function openDishDialog(dish) {
+  state.editingDishId = dish ? dish.id : null;
+  state.editingImage = null;
+  $('dish-dialog-title').textContent = dish ? '编辑菜品' : '添加菜品';
+  $('dish-name').value = dish ? dish.name : '';
+  $('dish-category').value = dish ? dish.category : CATEGORIES[0];
+  $('dish-image').value = '';
+  const preview = $('dish-preview');
+  if (dish && dish.image) { preview.src = dish.image; preview.hidden = false; }
+  else { preview.hidden = true; preview.removeAttribute('src'); }
+  $('dish-dialog').showModal();
+}
+
+async function saveDish() {
+  const name = $('dish-name').value.trim();
+  if (!name) return toast('请填写菜名');
+  const old = state.editingDishId ? dishById(state.editingDishId) : null;
+  const dish = {
+    id: old ? old.id : uid(),
+    name,
+    category: $('dish-category').value,
+    image: state.editingImage || (old ? old.image : ''),
+    archived: false,
+    updatedAt: Date.now(),
+  };
+  await idbPut('dishes', dish);
+  if (old) Object.assign(old, dish); else state.dishes.push(dish);
+  $('dish-dialog').close();
+  renderAll();
+  toast(old ? '已保存' : '已添加「' + name + '」');
+  scheduleAutoBackup();
+}
+
+async function deleteDish(id) {
+  const d = dishById(id);
+  if (!d) return;
+  if (!confirm(`删除「${d.name}」？\n删除后不再出现在菜单中，历史菜谱里仍会保留它的名字和图片。`)) return;
+  d.archived = true;
+  d.updatedAt = Date.now();
+  await idbPut('dishes', d);
+  state.selected.delete(id);
+  renderAll();
+  scheduleAutoBackup();
+}
+
+/* ---------- 点菜与生成菜谱 ---------- */
+function toggleSelect(id) {
+  state.selected.has(id) ? state.selected.delete(id) : state.selected.add(id);
+  renderOrder();
+}
+
+function openMealDialog() {
+  if (!state.selected.size) return;
+  $('meal-picked').innerHTML = [...state.selected].map(id => {
+    const d = dishById(id);
+    const img = d.image ? `<img src="${d.image}" alt="">`
+      : `<div class="tiny-ph" style="background:${phColor(d.name)}">${esc(d.name[0])}</div>`;
+    return `<span class="picked-item">${img}${esc(d.name)}</span>`;
+  }).join('');
+  $('meal-date').value = todayStr();
+  $('meal-note').value = '';
+  $('meal-dialog').showModal();
+}
+
+async function saveMeal() {
+  const date = $('meal-date').value;
+  if (!date) return toast('请选择日期');
+  const meal = {
+    id: uid(),
+    date,
+    type: $('meal-type').value,
+    note: $('meal-note').value.trim(),
+    items: [...state.selected].map(id => ({ dishId: id, name: dishById(id).name })),
+    createdAt: Date.now(),
+  };
+  await idbPut('meals', meal);
+  state.meals.push(meal);
+  state.selected.clear();
+  $('meal-dialog').close();
+  renderAll();
+  switchTab('history');
+  toast('菜谱已保存');
+  scheduleAutoBackup();
+}
+
+async function deleteMeal(id) {
+  if (!confirm('删除这条菜谱记录？')) return;
+  await idbDel('meals', id);
+  state.meals = state.meals.filter(m => m.id !== id);
+  renderAll();
+  scheduleAutoBackup();
+}
+
+/* ---------- 导入导出 ---------- */
+function exportData() {
+  const payload = { version: 1, exportedAt: new Date().toISOString(), dishes: state.dishes, meals: state.meals };
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'diancai-backup-' + todayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出备份文件');
+}
+
+async function importData(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch { return toast('文件格式不正确'); }
+  if (!data || !Array.isArray(data.dishes) || !Array.isArray(data.meals)) return toast('不是有效的备份文件');
+  if (!confirm(`备份包含 ${data.dishes.length} 道菜、${data.meals.length} 条菜谱。\n导入将覆盖本机现有数据，确定继续？`)) return;
+  await replaceLocalData(data.dishes, data.meals);
+  toast('导入成功');
+}
+
+async function replaceLocalData(dishes, meals) {
+  await idbClear('dishes'); await idbClear('meals');
+  for (const d of dishes) await idbPut('dishes', d);
+  for (const m of meals) await idbPut('meals', m);
+  state.dishes = dishes; state.meals = meals;
+  state.selected.clear();
+  renderAll();
+}
+
+/* ---------- LeanCloud 云备份 ---------- */
+function cloudReady() {
+  const c = settings.cloud;
+  return c.appId && c.appKey && c.server;
+}
+
+async function lc(path, options = {}) {
+  const c = settings.cloud;
+  const base = c.server.replace(/\/+$/, '');
+  const resp = await fetch(base + '/1.1' + path, {
+    ...options,
+    headers: { 'X-LC-Id': c.appId, 'X-LC-Key': c.appKey, 'Content-Type': 'application/json' },
+  });
+  if (!resp.ok) throw new Error('云端返回错误 ' + resp.status + '：' + (await resp.text()).slice(0, 200));
+  return resp.json();
+}
+
+async function lcFetchAll(cls) {
+  const all = [];
+  let skip = 0;
+  for (;;) {
+    const res = await lc(`/classes/${cls}?limit=200&skip=${skip}&order=createdAt`);
+    all.push(...res.results);
+    if (res.results.length < 200) break;
+    skip += 200;
+  }
+  return all;
+}
+
+function chunk(arr, size) {
+  const out = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
+
+async function lcBatch(requests) {
+  for (const group of chunk(requests, 50)) {
+    await lc('/batch', { method: 'POST', body: JSON.stringify({ requests: group }) });
+  }
+}
+
+let cloudBusy = false;
+async function cloudBackup(manual) {
+  if (!cloudReady()) { if (manual) toast('请先填写并保存云配置'); return; }
+  if (cloudBusy) return;
+  cloudBusy = true;
+  try {
+    // 先清旧数据再全量上传（个人单设备备份场景）
+    for (const cls of ['Dish', 'Meal']) {
+      const old = await lcFetchAll(cls);
+      await lcBatch(old.map(o => ({ method: 'DELETE', path: `/1.1/classes/${cls}/${o.objectId}` })));
+    }
+    await lcBatch(state.dishes.map(d => ({
+      method: 'POST', path: '/1.1/classes/Dish',
+      body: { localId: d.id, name: d.name, category: d.category, image: d.image, archived: !!d.archived, updatedAt: d.updatedAt },
+    })));
+    await lcBatch(state.meals.map(m => ({
+      method: 'POST', path: '/1.1/classes/Meal',
+      body: { localId: m.id, date: m.date, type: m.type, note: m.note, items: JSON.stringify(m.items), createdAt: m.createdAt },
+    })));
+    toast(`备份成功：${activeDishes().length} 道菜、${state.meals.length} 条菜谱`);
+  } catch (e) {
+    console.error(e);
+    toast('备份失败：' + e.message.slice(0, 60));
+  } finally {
+    cloudBusy = false;
+  }
+}
+
+async function cloudRestore() {
+  if (!cloudReady()) return toast('请先填写并保存云配置');
+  if (cloudBusy) return;
+  if (!confirm('从云端恢复将覆盖本机现有数据，确定继续？')) return;
+  cloudBusy = true;
+  try {
+    const [dishes, meals] = await Promise.all([lcFetchAll('Dish'), lcFetchAll('Meal')]);
+    if (!dishes.length && !meals.length) { toast('云端还没有备份数据'); return; }
+    const localDishes = dishes.map(o => ({
+      id: o.localId, name: o.name, category: o.category || '其他',
+      image: o.image || '', archived: !!o.archived, updatedAt: o.updatedAt || 0,
+    }));
+    const localMeals = meals.map(o => ({
+      id: o.localId, date: o.date, type: o.type, note: o.note || '',
+      items: JSON.parse(o.items || '[]'), createdAt: o.createdAt || 0,
+    }));
+    await replaceLocalData(localDishes, localMeals);
+    toast(`恢复成功：${localDishes.length} 道菜、${localMeals.length} 条菜谱`);
+  } catch (e) {
+    console.error(e);
+    toast('恢复失败：' + e.message.slice(0, 60));
+  } finally {
+    cloudBusy = false;
+  }
+}
+
+const scheduleAutoBackup = debounce(() => {
+  if (settings.autoBackup && cloudReady()) cloudBackup(false);
+}, 10000);
+
+/* ---------- 设置页 ---------- */
+function renderSettings() {
+  $('lc-appid').value = settings.cloud.appId;
+  $('lc-appkey').value = settings.cloud.appKey;
+  $('lc-server').value = settings.cloud.server;
+  $('auto-backup').checked = settings.autoBackup;
+  $('cloud-status').textContent = cloudReady() ? '云配置已保存，可以备份 / 恢复。' : '尚未配置云服务，当前数据仅保存在本机。';
+}
+
+async function saveCloudConfig() {
+  settings.cloud = {
+    appId: $('lc-appid').value.trim(),
+    appKey: $('lc-appkey').value.trim(),
+    server: $('lc-server').value.trim(),
+  };
+  await kvSet('cloud', settings.cloud);
+  renderSettings();
+  toast('云配置已保存');
+}
+
+/* ---------- 事件绑定 ---------- */
+function bindEvents() {
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  $('order-cats').addEventListener('click', e => {
+    const chip = e.target.closest('[data-cat]');
+    if (!chip) return;
+    state.filterCat = chip.dataset.cat;
+    renderOrder();
+  });
+  $('order-grid').addEventListener('click', e => {
+    const card = e.target.closest('[data-id]');
+    if (card) toggleSelect(card.dataset.id);
+  });
+  $('clear-selection').addEventListener('click', () => { state.selected.clear(); renderOrder(); });
+  $('make-meal').addEventListener('click', openMealDialog);
+  $('meal-cancel').addEventListener('click', () => $('meal-dialog').close());
+  $('meal-save').addEventListener('click', () => saveMeal().catch(e => toast('保存失败：' + e.message)));
+
+  $('fab-add').addEventListener('click', () => openDishDialog(null));
+  $('dish-cancel').addEventListener('click', () => $('dish-dialog').close());
+  $('dish-save').addEventListener('click', () => saveDish().catch(e => toast('保存失败：' + e.message)));
+  $('dish-image').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      state.editingImage = await compressImage(file);
+      $('dish-preview').src = state.editingImage;
+      $('dish-preview').hidden = false;
+    } catch { toast('图片读取失败，请换一张试试'); }
+  });
+  $('manage-grid').addEventListener('click', e => {
+    const edit = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-del]');
+    if (edit) openDishDialog(dishById(edit.dataset.edit));
+    if (del) deleteDish(del.dataset.del);
+  });
+
+  $('history-list').addEventListener('click', e => {
+    const del = e.target.closest('[data-del-meal]');
+    if (del) deleteMeal(del.dataset.delMeal);
+  });
+
+  $('save-cloud').addEventListener('click', () => saveCloudConfig());
+  $('btn-backup').addEventListener('click', () => cloudBackup(true));
+  $('btn-restore').addEventListener('click', () => cloudRestore());
+  $('auto-backup').addEventListener('change', async e => {
+    settings.autoBackup = e.target.checked;
+    await kvSet('autoBackup', settings.autoBackup);
+    toast(settings.autoBackup ? '已开启自动备份' : '已关闭自动备份');
+  });
+
+  $('btn-export').addEventListener('click', exportData);
+  $('btn-import').addEventListener('click', () => $('import-file').click());
+  $('import-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) importData(file).catch(err => toast('导入失败：' + err.message));
+    e.target.value = '';
+  });
+}
+
+/* ---------- 启动 ---------- */
+(async function init() {
+  try {
+    [state.dishes, state.meals] = await Promise.all([idbAll('dishes'), idbAll('meals')]);
+    const cloud = await kvGet('cloud');
+    if (cloud) settings.cloud = cloud;
+    settings.autoBackup = !!(await kvGet('autoBackup'));
+    bindEvents();
+    renderAll();
+    renderSettings();
+    switchTab('order');
+  } catch (e) {
+    console.error(e);
+    document.body.innerHTML = '<div class="empty" style="padding-top:100px">本地数据库初始化失败<br>请使用较新的手机浏览器，并通过 http(s) 地址访问</div>';
+  }
+})();
+</script>
+</body>
+</html>
