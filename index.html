@@ -217,15 +217,16 @@
   <!-- 设置 -->
   <section id="page-settings" hidden>
     <div class="panel" style="margin-top:8px">
-      <h3>云端备份（LeanCloud）</h3>
+      <h3>云端备份（GitHub 私有仓库）</h3>
       <p class="desc">
-        数据默认保存在本机浏览器，长期有效。为防止换手机、清缓存丢失，可配置免费的 LeanCloud 云数据库做备份。<br>
-        步骤：leancloud.cn 注册 → 创建应用（开发版，免费）→ 控制台「设置 → 应用凭证」获取 App ID / App Key，「设置 → 域名绑定」查看 REST API 服务器地址 → 填入下方保存。<br>
-        注意：密钥保存在本机，任何拿到你页面链接和密钥的人都能读写云端数据，请勿公开分享。
+        数据默认保存在本机浏览器，长期有效。为防止换手机、清缓存丢失，可把数据备份到你自己的 GitHub 私有仓库（免费、永久）。<br>
+        准备三步：① 新建一个 <b>Private</b> 私有仓库（勾选 Add a README 以生成 main 分支）；② 头像 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，Repository access 选 Only select repositories 并选中该仓库，Permissions 里把 <b>Contents</b> 设为 Read and write；③ 把用户名、仓库名、令牌填到下面保存。<br>
+        注意：令牌保存在本机浏览器，只授予了这一个仓库的权限，别把令牌发给别人。
       </p>
-      <div class="field"><label>App ID</label><input id="lc-appid" placeholder="例如 abcdefg..."></div>
-      <div class="field"><label>App Key</label><input id="lc-appkey" placeholder="例如 hijklmn..."></div>
-      <div class="field"><label>REST API 服务器地址</label><input id="lc-server" placeholder="https://xxx.lncldapi.com"></div>
+      <div class="field"><label>GitHub 用户名</label><input id="gh-owner" placeholder="例如 huangjingyi"></div>
+      <div class="field"><label>私有仓库名</label><input id="gh-repo" placeholder="例如 my-diancai-backup"></div>
+      <div class="field"><label>分支</label><input id="gh-branch" placeholder="main"></div>
+      <div class="field"><label>访问令牌（token）</label><input id="gh-token" type="password" placeholder="github_pat_... 或 ghp_..."></div>
       <button class="btn block" id="save-cloud">保存云配置</button>
       <div class="cloud-status" id="cloud-status"></div>
       <div class="row">
@@ -390,7 +391,10 @@ const state = {
   editingDishId: null,
   editingImage: null, // 弹窗中新选的图片 base64
 };
-const settings = { cloud: { appId: '', appKey: '', server: '' }, autoBackup: false };
+const settings = {
+  github: { owner: '', repo: '', branch: 'main', token: '' },
+  autoBackup: false,
+};
 const activeDishes = () => state.dishes.filter(d => !d.archived);
 const dishById = id => state.dishes.find(d => d.id === id);
 
@@ -621,46 +625,43 @@ async function replaceLocalData(dishes, meals) {
   renderAll();
 }
 
-/* ---------- LeanCloud 云备份 ---------- */
+/* ---------- GitHub 私有仓库备份 ---------- */
+const BACKUP_FILE = 'diancai-backup.json';
 function cloudReady() {
-  const c = settings.cloud;
-  return c.appId && c.appKey && c.server;
+  const c = settings.github;
+  return c.owner && c.repo && c.token;
 }
 
-async function lc(path, options = {}) {
-  const c = settings.cloud;
-  const base = c.server.replace(/\/+$/, '');
-  const resp = await fetch(base + '/1.1' + path, {
+function b64encode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
+
+async function gh(path, options = {}) {
+  const c = settings.github;
+  const resp = await fetch('https://api.github.com/repos/' + c.owner + '/' + c.repo + path, {
     ...options,
-    headers: { 'X-LC-Id': c.appId, 'X-LC-Key': c.appKey, 'Content-Type': 'application/json' },
+    headers: {
+      'Authorization': 'Bearer ' + c.token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(options.headers || {}),
+    },
   });
-  if (!resp.ok) throw new Error('云端返回错误 ' + resp.status + '：' + (await resp.text()).slice(0, 200));
-  return resp.json();
+  if (resp.status === 404) return null;
+  if (resp.status === 401) throw new Error('令牌无效，请重新生成');
+  if (resp.status === 403) throw new Error('令牌权限不足，需 Contents 读写权限');
+  if (!resp.ok) throw new Error('GitHub 返回 ' + resp.status + '：' + (await resp.text()).slice(0, 160));
+  return resp;
 }
 
-async function lcFetchAll(cls) {
-  const all = [];
-  let skip = 0;
-  for (;;) {
-    const res = await lc(`/classes/${cls}?limit=200&skip=${skip}&order=createdAt`);
-    all.push(...res.results);
-    if (res.results.length < 200) break;
-    skip += 200;
-  }
-  return all;
-}
-
-function chunk(arr, size) {
-  const out = [];
-  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-  return out;
-}
-
-async function lcBatch(requests) {
-  for (const group of chunk(requests, 50)) {
-    await lc('/batch', { method: 'POST', body: JSON.stringify({ requests: group }) });
-  }
-}
+const ghPath = () => '/contents/' + BACKUP_FILE;
+const ghRef = () => '?ref=' + encodeURIComponent(settings.github.branch || 'main');
 
 let cloudBusy = false;
 async function cloudBackup(manual) {
@@ -668,19 +669,22 @@ async function cloudBackup(manual) {
   if (cloudBusy) return;
   cloudBusy = true;
   try {
-    // 先清旧数据再全量上传（个人单设备备份场景）
-    for (const cls of ['Dish', 'Meal']) {
-      const old = await lcFetchAll(cls);
-      await lcBatch(old.map(o => ({ method: 'DELETE', path: `/1.1/classes/${cls}/${o.objectId}` })));
-    }
-    await lcBatch(state.dishes.map(d => ({
-      method: 'POST', path: '/1.1/classes/Dish',
-      body: { localId: d.id, name: d.name, category: d.category, image: d.image, archived: !!d.archived, updatedAt: d.updatedAt },
-    })));
-    await lcBatch(state.meals.map(m => ({
-      method: 'POST', path: '/1.1/classes/Meal',
-      body: { localId: m.id, date: m.date, type: m.type, note: m.note, items: JSON.stringify(m.items), createdAt: m.createdAt },
-    })));
+    const metaResp = await gh(ghPath() + ghRef());
+    const sha = metaResp ? (await metaResp.json()).sha : null;
+    const payload = {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      dishes: state.dishes,
+      meals: state.meals,
+    };
+    const body = {
+      message: '备份 ' + new Date().toLocaleString('zh-CN'),
+      content: b64encode(JSON.stringify(payload)),
+      branch: settings.github.branch || 'main',
+    };
+    if (sha) body.sha = sha;
+    const putResp = await gh(ghPath(), { method: 'PUT', body: JSON.stringify(body) });
+    if (!putResp) throw new Error('仓库或分支不存在，请检查用户名 / 仓库名 / 分支');
     toast(`备份成功：${activeDishes().length} 道菜、${state.meals.length} 条菜谱`);
   } catch (e) {
     console.error(e);
@@ -696,18 +700,15 @@ async function cloudRestore() {
   if (!confirm('从云端恢复将覆盖本机现有数据，确定继续？')) return;
   cloudBusy = true;
   try {
-    const [dishes, meals] = await Promise.all([lcFetchAll('Dish'), lcFetchAll('Meal')]);
-    if (!dishes.length && !meals.length) { toast('云端还没有备份数据'); return; }
-    const localDishes = dishes.map(o => ({
-      id: o.localId, name: o.name, category: o.category || '其他',
-      image: o.image || '', archived: !!o.archived, updatedAt: o.updatedAt || 0,
-    }));
-    const localMeals = meals.map(o => ({
-      id: o.localId, date: o.date, type: o.type, note: o.note || '',
-      items: JSON.parse(o.items || '[]'), createdAt: o.createdAt || 0,
-    }));
-    await replaceLocalData(localDishes, localMeals);
-    toast(`恢复成功：${localDishes.length} 道菜、${localMeals.length} 条菜谱`);
+    const resp = await gh(ghPath() + ghRef(), { headers: { 'Accept': 'application/vnd.github.raw' } });
+    if (!resp) { toast('云端还没有备份文件'); return; }
+    const data = JSON.parse(await resp.text());
+    if (!data || !Array.isArray(data.dishes) || !Array.isArray(data.meals)) {
+      toast('备份文件格式不正确');
+      return;
+    }
+    await replaceLocalData(data.dishes, data.meals);
+    toast(`恢复成功：${data.dishes.length} 道菜、${data.meals.length} 条菜谱`);
   } catch (e) {
     console.error(e);
     toast('恢复失败：' + e.message.slice(0, 60));
@@ -722,20 +723,24 @@ const scheduleAutoBackup = debounce(() => {
 
 /* ---------- 设置页 ---------- */
 function renderSettings() {
-  $('lc-appid').value = settings.cloud.appId;
-  $('lc-appkey').value = settings.cloud.appKey;
-  $('lc-server').value = settings.cloud.server;
+  $('gh-owner').value = settings.github.owner;
+  $('gh-repo').value = settings.github.repo;
+  $('gh-branch').value = settings.github.branch;
+  $('gh-token').value = settings.github.token;
   $('auto-backup').checked = settings.autoBackup;
-  $('cloud-status').textContent = cloudReady() ? '云配置已保存，可以备份 / 恢复。' : '尚未配置云服务，当前数据仅保存在本机。';
+  $('cloud-status').textContent = cloudReady()
+    ? `云配置已保存：${settings.github.owner}/${settings.github.repo}（${settings.github.branch}），可以备份 / 恢复。`
+    : '尚未配置云服务，当前数据仅保存在本机。';
 }
 
 async function saveCloudConfig() {
-  settings.cloud = {
-    appId: $('lc-appid').value.trim(),
-    appKey: $('lc-appkey').value.trim(),
-    server: $('lc-server').value.trim(),
+  settings.github = {
+    owner: $('gh-owner').value.trim(),
+    repo: $('gh-repo').value.trim(),
+    branch: $('gh-branch').value.trim() || 'main',
+    token: $('gh-token').value.trim(),
   };
-  await kvSet('cloud', settings.cloud);
+  await kvSet('github', settings.github);
   renderSettings();
   toast('云配置已保存');
 }
@@ -805,8 +810,8 @@ function bindEvents() {
 (async function init() {
   try {
     [state.dishes, state.meals] = await Promise.all([idbAll('dishes'), idbAll('meals')]);
-    const cloud = await kvGet('cloud');
-    if (cloud) settings.cloud = cloud;
+    const ghCfg = await kvGet('github');
+    if (ghCfg) settings.github = ghCfg;
     settings.autoBackup = !!(await kvGet('autoBackup'));
     bindEvents();
     renderAll();
