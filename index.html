@@ -283,9 +283,9 @@
     <div class="panel" style="margin-top:8px">
       <h3>云端备份（GitHub 私有仓库）</h3>
       <p class="desc">
-        本页已内置备份仓库（HJennnny/1803Menu-backup），开箱即用，一般无需改动；默认开启自动备份，改动后约 10 秒自动同步。<br>
-        数据默认保存在本机浏览器，长期有效。如需换成自己的仓库，按下述步骤配置即可覆盖内置值：<br>
-        ① 新建一个 <b>Private</b> 私有仓库（勾选 Add a README 以生成 main 分支）；② 头像 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，Repository access 选 Only select repositories 并选中该仓库，Permissions 里把 <b>Contents</b> 设为 Read and write；③ 把用户名、仓库名、令牌填到下面保存。<br>
+        本页已内置备份仓库（HJennnny/1803Menu-backup），只需在每台设备上填一次访问令牌并保存；默认开启自动备份，改动后约 10 秒自动同步。<br>
+        令牌不能写进网页源码（公开页面里的令牌会被 GitHub 安全扫描自动吊销），所以每台设备单独填一次，只保存在本机浏览器。<br>
+        令牌失效或想换仓库时：① 在 GitHub 新建 <b>Private</b> 私有仓库（勾选 Add a README 生成 main 分支）；② 头像 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，Repository access 选 Only select repositories 并选中该仓库，Permissions 里把 <b>Contents</b> 设为 Read and write；③ 把令牌粘到下面保存。<br>
         注意：令牌保存在本机浏览器，只授予了这一个仓库的权限，别把令牌发给别人。
       </p>
       <div class="field"><label>GitHub 用户名</label><input id="gh-owner" placeholder="例如 huangjingyi"></div>
@@ -518,12 +518,14 @@ const state = {
   pickSelected: new Set(),// 加菜弹窗中选中的菜
   photoMealId: null,      // 正在上传实拍图的菜谱 id
 };
-// 内置云备份配置（仅自己与家人使用；令牌只授权了 1803Menu-backup 的 Contents 读写）
+// 内置备份仓库信息（仓库地址不算秘密，可以写死；令牌绝不能写进公开网页，
+// 否则会被 GitHub 密钥扫描自动吊销，所以令牌仍需每台设备填一次，只存在本机浏览器）
+const GH_CFG_VERSION = 3;
 const DEFAULT_GITHUB = {
   owner: 'HJennnny',
   repo: '1803Menu-backup',
   branch: 'main',
-  token: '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',
+  token: '',
 };
 const settings = {
   github: { ...DEFAULT_GITHUB },
@@ -1234,8 +1236,8 @@ function renderSettings() {
   $('gh-token').value = settings.github.token;
   $('auto-backup').checked = settings.autoBackup;
   $('cloud-status').textContent = cloudReady()
-    ? `云配置已保存：${settings.github.owner}/${settings.github.repo}（${settings.github.branch}），可以备份 / 恢复。`
-    : '尚未配置云服务，当前数据仅保存在本机。';
+    ? `备份仓库：${settings.github.owner}/${settings.github.repo}（${settings.github.branch}），令牌已填写，可以备份 / 恢复。`
+    : `备份仓库已内置：${settings.github.owner}/${settings.github.repo}。首次使用请填入访问令牌并保存（令牌只存在本机）。`;
   renderTaxonomy();
 }
 
@@ -1246,6 +1248,7 @@ async function saveCloudConfig() {
     repo: $('gh-repo').value.trim(),
     branch: $('gh-branch').value.trim() || 'main',
     token,
+    cfgVersion: GH_CFG_VERSION,
   };
   await kvSet('github', settings.github);
   renderSettings();
@@ -1435,8 +1438,13 @@ function bindEvents() {
     state.randRows = (Array.isArray(savedRows) && savedRows.length) ? savedRows : defaultRandRows();
     for (const d of state.dishes) if (!Array.isArray(d.tags)) d.tags = [];
     const ghCfg = await kvGet('github');
-    // 只有本机保存过格式正确的令牌才覆盖内置配置，避免历史误填的坏值把默认配置顶掉
-    if (ghCfg && /^(ghp_|github_pat_)/.test(ghCfg.token || '')) settings.github = ghCfg;
+    // 配置版本一致且令牌格式正常才沿用本机保存的值，否则回到内置默认（仓库信息内置，令牌留空）
+    if (ghCfg && ghCfg.cfgVersion === GH_CFG_VERSION && /^(ghp_|github_pat_)/.test(ghCfg.token || '')) {
+      settings.github = ghCfg;
+    } else {
+      settings.github = { ...DEFAULT_GITHUB, cfgVersion: GH_CFG_VERSION };
+      await kvSet('github', settings.github);
+    }
     const savedAuto = await kvGet('autoBackup');
     settings.autoBackup = savedAuto === undefined ? true : !!savedAuto;
     bindEvents();
